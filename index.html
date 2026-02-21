@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atmospheric Vibes — Soundscapes + Script Tools for Guided Sessions</title>
+<meta name="description" content="A license-safe toolkit of Atmospheric Soundscapes and modular script frameworks for meditation teachers, breathwork facilitators, somatic coaches, and yoga teachers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Cinzel:wght@300;400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+
+<style>
+/* =============================================
+   DESIGN TOKENS
+============================================= */
+:root {
+  --deep:       #06090d;
+  --mid:        #0d1520;
+  --surface:    #111c28;
+  --sage:       #8aab98;
+  --sage-dim:   rgba(138,171,152,0.35);
+  --sage-faint: rgba(138,171,152,0.1);
+  --cream:      #e8e4df;
+  --cream-dim:  rgba(232,228,223,0.65);
+  --mist:       #a8b8c8;
+  --mist-dim:   rgba(168,184,200,0.5);
+  --gold:       rgba(195,165,100,0.6);
+  --divider:    rgba(138,171,152,0.18);
+}
+
+/* =============================================
+   RESET + BASE
+============================================= */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--deep);
+  color: var(--cream);
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  line-height: 1.7;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* =============================================
+   NOISE + ATMOSPHERE LAYERS
+============================================= */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.032;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* =============================================
+   PAGE ENTRY ANIMATION
+============================================= */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes waveFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-6px); }
+}
+@keyframes orbPulse {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50%       { opacity: 0.85; transform: scale(1.04); }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.reveal {
+  opacity: 0;
+  animation: fadeUp 0.9s ease forwards;
+}
+.reveal-1 { animation-delay: 0.1s; }
+.reveal-2 { animation-delay: 0.3s; }
+.reveal-3 { animation-delay: 0.5s; }
+.reveal-4 { animation-delay: 0.7s; }
+.reveal-5 { animation-delay: 0.9s; }
+.reveal-6 { animation-delay: 1.1s; }
+
+/* =============================================
+   NAV
+============================================= */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 24px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(6,9,13,0.9) 0%, transparent 100%);
+  backdrop-filter: blur(2px);
+}
+
+.nav-logo {
+  font-family: 'Cinzel', serif;
+  font-weight: 300;
+  font-size: 0.8rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--sage);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.nav-logo:hover { color: var(--cream); }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: 'Jost', sans-serif;
+  font-weight: 200;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mist-dim);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.nav-links a:hover { color: var(--cream); }
+
+.nav-cta {
+  border: 1px solid var(--sage-dim) !important;
+  color: var(--sage) !important;
+  padding: 8px 22px;
+  transition: all 0.3s !important;
+}
+.nav-cta:hover {
+  background: var(--sage-faint) !important;
+  color: var(--cream) !important;
+  border-color: var(--sage) !important;
+}
+
+/* =============================================
+   HERO
+============================================= */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 40px 80px;
+  overflow: hidden;
+}
+
+/* orbs */
+.hero-orb-1 {
+  position: absolute;
+  width: 700px; height: 700px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(40,100,80,0.14) 0%, transparent 70%);
+  top: -200px; left: -200px;
+  animation: orbPulse 8s ease-in-out infinite;
+  pointer-events: none;
+}
+.hero-orb-2 {
+  position: absolute;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(20,50,90,0.18) 0%, transparent 70%);
+  bottom: -100px; right: -100px;
+  animation: orbPulse 11s ease-in-out infinite reverse;
+  pointer-events: none;
+}
+.hero-orb-3 {
+  position: absolute;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(138,171,152,0.07) 0%, transparent 70%);
+  top: 40%; left: 60%;
+  animation: orbPulse 14s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* wave SVG */
+.hero-wave {
+  position: absolute;
+  bottom: 28%;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  animation: waveFloat 7s ease-in-out infinite;
+  opacity: 0.5;
+}
+
+/* dot constellation */
+.hero-dots {
+  position: absolute;
+  top: 80px; right: 80px;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 780px;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-family: 'Jost', sans-serif;
+  font-weight: 200;
+  font-size: 0.68rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--sage);
+  border: 1px solid var(--sage-dim);
+  padding: 6px 18px;
+  margin-bottom: 36px;
+}
+
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  line-height: 1.05;
+  color: var(--cream);
+  margin-bottom: 10px;
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--sage);
+}
+
+.hero-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  color: var(--mist-dim);
+  margin-bottom: 32px;
+}
+
+.hero-rule {
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(180deg, transparent, var(--sage-dim), transparent);
+  margin: 0 auto 32px;
+}
+
+.hero-body {
+  font-family: 'Jost', sans-serif;
+  font-weight: 200;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  color: var(--mist-dim);
+  max-width: 520px;
+  margin: 0 auto 48px;
+  line-height: 1.85;
+}
+
+/* CTA buttons */
+.btn-primary {
+  display: inline-block;
+  background: transparent;
+  border: 1px solid var(--sage);
+  color: var(--cream);
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  font-size: 0.78rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  padding: 16px 44px;
+  text-decoration: none;
+  transition: all 0.35s ease;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--sage-faint);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+}
+.btn-primary:hover::before { transform: scaleX(1); }
+.btn-primary:hover { border-color: var(--sage); letter-spacing: 0.34em; }
+
+.btn-ghost {
+  display: inline-block;
+  background: transparent;
+  border: none;
+  color: var(--mist-dim);
+  font-family: 'Jost', sans-serif;
+  font-weight: 200;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 16px 28px;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.btn-ghost:hover { color: var(--cream); }
+
+.cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* scroll cue */
+.scroll-cue {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.35;
+  animation: fadeIn 1s ease 2s forwards;
+  opacity: 0;
+}
+.scroll-cue-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(180deg, var(--sage), transparent);
+}
+.scroll-cue-text {
+  font-size: 0.58rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--sage);
+}
+
+/* =============================================
+   SECTION SHARED
+============================================= */
+section {
+  position: relative;
+  z-index: 1;
+}
+
+.section-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+
+.section-label {
+  font-family: 'Jost', sans-serif;
+  font-weight: 200;
+  font-size: 0.64rem;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--sage);
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1.15;
+  color: var(--cream);
+}
+
+.section-title em { font-style: italic; color: var(--sage); }
+
+.section-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--divider);
+  margin: 0;
+}
+
+/* =============================================
+   INTRO / POSITIONING
+============================================= */
+.intro {
+  padding: 120px 0;
+  background: linear-gradient(180deg, var(--deep) 0%, var(--mid) 50%, var(--deep) 100%);
+}
+
+.intro-grid {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  gap: 0 80px;
+  align-items: center;
+}
+
+.intro-divider-line {
+  height: 200px;
+  background: linear-gradient(180deg, transparent, var(--divider), transparent);
+  align-self: center;
+}
+
+.intro-left .big-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  line-height: 1.35;
+  color: var(--cream);
+  margin-bottom: 24px;
+}
+
+.intro-left .attribution {
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--sage);
+}
+
+.intro-right p {
+  font-weight: 200;
+  font-size: 0.9rem;
+  color: var(--mist-dim);
+  line-height: 1.9;
+  margin-bottom: 20px;
+}
+
+/* =============================================
+   WHAT'S INSIDE (Bundle contents)
+============================================= */
+.bundle {
+  padding: 120px 0;
+}
+
+.bundle-header {
+  text-align: center;
+  margin-bottom: 80px;
+}
+
+.bundle-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--divider);
+  border: 1px solid var(--divider);
+}
+
+.bundle-item {
+  background: var(--deep);
+  padding: 44px 32px;
+  position: relative;
+  transition: background 0.3s;
+}
+
+.bundle-item:hover {
+  background: var(--surface);
+}
+
+.bundle-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3.5rem;
+  font-weight: 300;
+  color: rgba(138,171,152,0.12);
+  line-height: 1;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.bundle-item-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  font-size: 1.15rem;
+  color: var(--cream);
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+
+.bundle-item-desc {
+  font-size: 0.76rem;
+  font-weight: 200;
+  color: var(--mist-dim);
+  line-height: 1.8;
+}
+
+/* =============================================
+   FOR WHO (audience)
+============================================= */
+.audience {
+  padding: 120px 0;
+  background: var(--mid);
+}
+
+.audience-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+
+.audience-left .section-title {
+  margin-bottom: 24px;
+}
+.audience-left p {
+  font-weight: 200;
+  font-size: 0.88rem;
+  color: var(--mist-dim);
+  line-height: 1.9;
+  margin-bottom: 40px;
+}
+
+.audience-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tag {
+  border: 1px solid var(--sage-dim);
+  color: var(--sage);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 7px 16px;
+  font-family: 'Jost', sans-serif;
+  font-weight: 200;
+}
+
+.arc-block {
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  padding: 44px;
+}
+
+.arc-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--sage);
+  margin-bottom: 28px;
+}
+
+.arc-step {
+  display: flex;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--divider);
+}
+.arc-step:last-child { border-bottom: none; }
+
+.arc-step-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--sage-dim);
+  flex-shrink: 0;
+  width: 28px;
+}
+
+.arc-step-content { flex: 1; }
+.arc-step-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem;
+  color: var(--cream);
+  margin-bottom: 4px;
+}
+.arc-step-desc {
+  font-size: 0.74rem;
+  font-weight: 200;
+  color: var(--mist-dim);
+  line-height: 1.7;
+}
+
+/* =============================================
+   PHILOSOPHY / PULL QUOTE
+============================================= */
+.philosophy {
+  padding: 140px 0;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.philosophy-orb {
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(40,100,80,0.1) 0%, transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.pull-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(1.5rem, 3.5vw, 2.6rem);
+  line-height: 1.45;
+  color: var(--cream);
+  max-width: 800px;
+  margin: 0 auto 32px;
+  position: relative;
+  z-index: 1;
+}
+
+.pull-quote-source {
+  font-size: 0.62rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--sage);
+  position: relative;
+  z-index: 1;
+}
+
+/* =============================================
+   PRICING / CTA BLOCK
+============================================= */
+.pricing {
+  padding: 120px 0;
+  background: var(--mid);
+}
+
+.pricing-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 0 48px;
+}
+
+.price-card {
+  border: 1px solid var(--sage-dim);
+  padding: 64px 56px;
+  position: relative;
+  background: rgba(13,21,32,0.8);
+}
+
+.price-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--sage), transparent);
+}
+
+.price-tag {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 4.5rem;
+  line-height: 1;
+  color: var(--cream);
+  margin-bottom: 8px;
+}
+
+.price-tag sup {
+  font-size: 1.8rem;
+  vertical-align: top;
+  margin-top: 12px;
+  color: var(--sage);
+}
+
+.price-note {
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mist-dim);
+  margin-bottom: 40px;
+}
+
+.price-includes {
+  list-style: none;
+  margin-bottom: 48px;
+  text-align: left;
+}
+
+.price-includes li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--divider);
+  font-size: 0.82rem;
+  font-weight: 200;
+  color: var(--cream-dim);
+  line-height: 1.5;
+}
+.price-includes li:last-child { border-bottom: none; }
+
+.price-includes li::before {
+  content: '—';
+  color: var(--sage);
+  flex-shrink: 0;
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.price-guarantee {
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  color: var(--mist-dim);
+  margin-top: 24px;
+}
+
+/* =============================================
+   LINEAGE / TRUST
+============================================= */
+.lineage {
+  padding: 120px 0;
+}
+
+.lineage-header {
+  text-align: center;
+  margin-bottom: 80px;
+}
+
+.lineage-header p {
+  font-weight: 200;
+  font-size: 0.88rem;
+  color: var(--mist-dim);
+  max-width: 560px;
+  margin: 20px auto 0;
+  line-height: 1.85;
+}
+
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 40px;
+}
+
+.pillar {
+  border-top: 1px solid var(--sage-dim);
+  padding-top: 28px;
+}
+
+.pillar-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--sage);
+  margin-bottom: 12px;
+}
+
+.pillar-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  color: var(--cream);
+  margin-bottom: 10px;
+  line-height: 1.3;
+}
+
+.pillar-body {
+  font-size: 0.74rem;
+  font-weight: 200;
+  color: var(--mist-dim);
+  line-height: 1.8;
+}
+
+/* =============================================
+   FOOTER
+============================================= */
+footer {
+  padding: 80px 0 48px;
+  border-top: 1px solid var(--divider);
+}
+
+.footer-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.footer-logo {
+  font-family: 'Cinzel', serif;
+  font-weight: 300;
+  font-size: 0.75rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--sage);
+}
+
+.footer-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+
+.footer-links a {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mist-dim);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.footer-links a:hover { color: var(--cream); }
+
+.footer-copy {
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: rgba(168,184,200,0.3);
+}
+
+/* =============================================
+   SCROLL REVEAL (JS-driven)
+============================================= */
+.sr {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.sr.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.sr-delay-1 { transition-delay: 0.1s; }
+.sr-delay-2 { transition-delay: 0.2s; }
+.sr-delay-3 { transition-delay: 0.3s; }
+.sr-delay-4 { transition-delay: 0.4s; }
+
+/* =============================================
+   RESPONSIVE
+============================================= */
+@media (max-width: 900px) {
+  nav { padding: 20px 24px; }
+  .nav-links { display: none; }
+  .section-inner { padding: 0 24px; }
+  .intro-grid { grid-template-columns: 1fr; gap: 48px; }
+  .intro-divider-line { display: none; }
+  .bundle-grid { grid-template-columns: repeat(2, 1fr); }
+  .audience-grid { grid-template-columns: 1fr; gap: 48px; }
+  .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+  .price-card { padding: 44px 32px; }
+  .footer-inner { flex-direction: column; align-items: flex-start; gap: 20px; }
+}
+
+@media (max-width: 560px) {
+  .bundle-grid { grid-template-columns: 1fr; }
+  .pillars-grid { grid-template-columns: 1fr; }
+  .hero { padding: 100px 24px 80px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =============================================
+     NAV
+============================================= -->
+<nav>
+  <a class="nav-logo" href="/">Atmospheric Vibes</a>
+  <ul class="nav-links">
+    <li><a href="#bundle">What's Inside</a></li>
+    <li><a href="#for-who">For You</a></li>
+    <li><a href="#lineage">Philosophy</a></li>
+    <li><a href="#pricing" class="nav-cta">Get Bundle One</a></li>
+  </ul>
+</nav>
+
+<!-- =============================================
+     HERO
+============================================= -->
+<section class="hero">
+  <div class="hero-orb-1"></div>
+  <div class="hero-orb-2"></div>
+  <div class="hero-orb-3"></div>
+
+  <!-- wave -->
+  <svg class="hero-wave" viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <path d="M0,30 C240,10 480,50 720,30 C960,10 1200,50 1440,30" fill="none" stroke="rgba(138,171,152,0.2)" stroke-width="1"/>
+    <path d="M0,38 C240,18 480,58 720,38 C960,18 1200,58 1440,38" fill="none" stroke="rgba(138,171,152,0.1)" stroke-width="0.8"/>
+    <path d="M0,22 C240,8 480,42 720,22 C960,8 1200,42 1440,22" fill="none" stroke="rgba(138,171,152,0.06)" stroke-width="0.6"/>
+  </svg>
+
+  <!-- dots -->
+  <svg class="hero-dots" width="100" height="80" viewBox="0 0 100 80">
+    <g fill="rgba(138,171,152,0.6)">
+      <circle cx="0"  cy="0"  r="1.4"/><circle cx="20" cy="0"  r="1.4"/><circle cx="40" cy="0"  r="2"/><circle cx="60" cy="0"  r="1.4"/><circle cx="80" cy="0"  r="1.4"/>
+      <circle cx="0"  cy="20" r="1.4"/><circle cx="20" cy="20" r="1.4"/><circle cx="40" cy="20" r="1.4"/><circle cx="60" cy="20" r="1.8"/><circle cx="80" cy="20" r="1.4"/>
+      <circle cx="0"  cy="40" r="1.4"/><circle cx="20" cy="40" r="1.8"/><circle cx="40" cy="40" r="2.4"/><circle cx="60" cy="40" r="1.4"/><circle cx="80" cy="40" r="1.4"/>
+      <circle cx="0"  cy="60" r="1.4"/><circle cx="20" cy="60" r="1.4"/><circle cx="40" cy="60" r="1.4"/><circle cx="60" cy="60" r="1.4"/><circle cx="80" cy="60" r="1.4"/>
+    </g>
+  </svg>
+
+  <div class="hero-inner">
+    <div class="eyebrow reveal reveal-1">Bundle One — Now Available</div>
+
+    <h1 class="hero-title reveal reveal-2">
+      Sound. Scripts.<br><em>Session ready.</em>
+    </h1>
+
+    <p class="hero-sub reveal reveal-3">
+      A license-safe experience kit for facilitators.
+    </p>
+
+    <div class="hero-rule reveal reveal-4"></div>
+
+    <p class="hero-body reveal reveal-5">
+      Atmospheric Vibes gives you beautifully composed Atmospheric Soundscapes paired with modular script tools — so you can build a grounded, aesthetically coherent guided session in minutes.
+    </p>
+
+    <div class="cta-row reveal reveal-6">
+      <a href="https://buy.stripe.com/4gM14p6OV0Pq1ttcbF73G01" class="btn-primary" target="_blank" rel="noopener">Get Bundle One</a>
+      <a href="#bundle" class="btn-ghost">See what's inside ↓</a>
+    </div>
+  </div>
+
+  <div class="scroll-cue">
+    <div class="scroll-cue-line"></div>
+    <span class="scroll-cue-text">Scroll</span>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- =============================================
+     INTRO / POSITIONING
+============================================= -->
+<section class="intro">
+  <div class="section-inner">
+    <div class="intro-grid">
+      <div class="intro-left sr">
+        <div class="big-quote">
+          "When the body stops scanning for danger and the mind stops solving the music, something else becomes possible."
+        </div>
+        <div class="attribution">— Atmospheric Vibes · Design Philosophy</div>
+      </div>
+      <div class="intro-divider-line"></div>
+      <div class="intro-right sr sr-delay-2">
+        <p>Most guided sessions use music as an afterthought. Atmospheric Vibes was built on the opposite premise: that sound is the first architecture of a session — and that the right atmosphere, before a single word is spoken, has already begun the work.</p>
+        <p>We've drawn on neuroaesthetics, Polyvagal Theory, somatic research, and decades of facilitation wisdom to build tools that serve your nervous system — and your clients'.</p>
+        <p>This is not a track pack. It's a <strong style="font-weight:400;color:var(--cream);">complete experience framework</strong>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- =============================================
+     WHAT'S INSIDE
+============================================= -->
+<section class="bundle" id="bundle">
+  <div class="section-inner">
+    <div class="bundle-header sr">
+      <div class="section-label">Bundle One · Eight Tools</div>
+      <h2 class="section-title">Everything you need.<br><em>Nothing you don't.</em></h2>
+    </div>
+
+    <div class="bundle-grid">
+      <div class="bundle-item sr sr-delay-1">
+        <span class="bundle-num">01</span>
+        <div class="bundle-item-title">Quick Start Guide</div>
+        <div class="bundle-item-desc">Get up and running in minutes. A clear, one-page overview of how to use every tool in the bundle.</div>
+      </div>
+      <div class="bundle-item sr sr-delay-2">
+        <span class="bundle-num">02</span>
+        <div class="bundle-item-title">Phrase Bank</div>
+        <div class="bundle-item-desc">Openers, transitions, breath cues, trauma-sensitive options, and endings — ready to use or adapt.</div>
+      </div>
+      <div class="bundle-item sr sr-delay-3">
+        <span class="bundle-num">03</span>
+        <div class="bundle-item-title">Script Builder Framework</div>
+        <div class="bundle-item-desc">Modular blocks and fill-in templates. Build a complete session script in any style, any length.</div>
+      </div>
+      <div class="bundle-item sr sr-delay-4">
+        <span class="bundle-num">04</span>
+        <div class="bundle-item-title">Neuroaesthetic Language Guide</div>
+        <div class="bundle-item-desc">The science of why certain words calm, ground, and open. Language that works with the nervous system.</div>
+      </div>
+      <div class="bundle-item sr sr-delay-1">
+        <span class="bundle-num">05</span>
+        <div class="bundle-item-title">Soundscape Pairing Guide</div>
+        <div class="bundle-item-desc">Which atmosphere fits which session phase and intention. Entry → Settling → Expansion → Return.</div>
+      </div>
+      <div class="bundle-item sr sr-delay-2">
+        <span class="bundle-num">06</span>
+        <div class="bundle-item-title">Licensing + Usage Guide</div>
+        <div class="bundle-item-desc">Plain-English tiers. Clear do/don't rules. Studio-safe, creator-friendly language you can actually understand.</div>
+      </div>
+      <div class="bundle-item sr sr-delay-3">
+        <span class="bundle-num">07</span>
+        <div class="bundle-item-title">Session Templates</div>
+        <div class="bundle-item-desc">Plug-and-play structures for 15, 30, and 45-minute guided sessions. Adaptable to any modality.</div>
+      </div>
+      <div class="bundle-item sr sr-delay-4">
+        <span class="bundle-num">08</span>
+        <div class="bundle-item-title">Promo Copy Pack</div>
+        <div class="bundle-item-desc">Product descriptions, bullets, social captions, and CTA options. Sell your sessions confidently.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- =============================================
+     FOR WHO
+============================================= -->
+<section class="audience" id="for-who">
+  <div class="section-inner">
+    <div class="audience-grid">
+      <div class="audience-left sr">
+        <div class="section-label">Who It's For</div>
+        <h2 class="section-title">Built for the<br><em>practitioner in the room.</em></h2>
+        <p>Whether you're teaching live classes, running 1:1 sessions, recording guided meditations, or building online courses — Atmospheric Vibes gives you the sonic and structural foundation to deliver experiences that feel spacious, grounded, and premium.</p>
+        <div class="audience-tags">
+          <span class="tag">Meditation Teachers</span>
+          <span class="tag">Yoga Teachers</span>
+          <span class="tag">Breathwork Facilitators</span>
+          <span class="tag">Hypnotherapists</span>
+          <span class="tag">Somatic Coaches</span>
+          <span class="tag">Studio Owners</span>
+          <span class="tag">Course Creators</span>
+          <span class="tag">Retreat Leaders</span>
+        </div>
+      </div>
+
+      <div class="arc-block sr sr-delay-2">
+        <div class="arc-label">The Session Arc</div>
+        <div class="arc-step">
+          <div class="arc-step-num">I</div>
+          <div class="arc-step-content">
+            <div class="arc-step-title">Entry</div>
+            <div class="arc-step-desc">Arrive and orient. The space opens. The nervous system begins to register safety.</div>
+          </div>
+        </div>
+        <div class="arc-step">
+          <div class="arc-step-num">II</div>
+          <div class="arc-step-content">
+            <div class="arc-step-title">Settling</div>
+            <div class="arc-step-desc">Breath, body, and safety cues. Activation level softens. Attention narrows inward.</div>
+          </div>
+        </div>
+        <div class="arc-step">
+          <div class="arc-step-num">III</div>
+          <div class="arc-step-content">
+            <div class="arc-step-title">Expansion</div>
+            <div class="arc-step-desc">Imagery, emotional tone, spacious focus. The deepest phase of the session opens.</div>
+          </div>
+        </div>
+        <div class="arc-step">
+          <div class="arc-step-num">IV</div>
+          <div class="arc-step-content">
+            <div class="arc-step-title">Return</div>
+            <div class="arc-step-desc">Integration, reorientation, closure. A gentle, grounded completion.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- =============================================
+     PULL QUOTE
+============================================= -->
+<section class="philosophy">
+  <div class="philosophy-orb"></div>
+  <div class="section-inner" style="text-align:center;">
+    <div class="sr">
+      <div class="section-label" style="margin-bottom:36px;">Design Philosophy</div>
+      <p class="pull-quote">"A soundscape can be a glimmer. Deliberately designed moments of beauty, spaciousness, and warmth are not poetic — they are physiological state shifts."</p>
+      <div class="pull-quote-source">Rooted in Polyvagal Theory · Deb Dana</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- =============================================
+     PRICING
+============================================= -->
+<section class="pricing" id="pricing">
+  <div class="pricing-inner">
+    <div class="sr" style="text-align:center;margin-bottom:60px;">
+      <div class="section-label">Bundle One</div>
+      <h2 class="section-title">Get the complete<br><em>experience kit.</em></h2>
+    </div>
+
+    <div class="price-card sr sr-delay-1">
+      <div class="eyebrow" style="margin-bottom:28px;">Atmospheric Vibes · Bundle One</div>
+      <div class="price-tag"><sup>$</sup>__</div>
+      <div class="price-note">One-time purchase · Instant digital delivery</div>
+
+      <ul class="price-includes">
+        <li>Quick Start Guide</li>
+        <li>Phrase Bank — openers, transitions, breath cues, endings</li>
+        <li>Script Builder Framework + modular templates</li>
+        <li>Neuroaesthetic Language + Nervous System Calming Guide</li>
+        <li>Soundscape Pairing Guide</li>
+        <li>Licensing + Usage Guide (plain English, studio-safe)</li>
+        <li>Session Templates — 15, 30, 45 min</li>
+        <li>Promo Copy Pack</li>
+      </ul>
+
+      <a href="https://buy.stripe.com/4gM14p6OV0Pq1ttcbF73G01" class="btn-primary" style="width:100%;text-align:center;display:block;" target="_blank" rel="noopener">Get Bundle One →</a>
+
+      <p class="price-guarantee">Studio-safe licensing included · For facilitators, teachers, and creators</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- =============================================
+     LINEAGE / PHILOSOPHY
+============================================= -->
+<section class="lineage" id="lineage">
+  <div class="section-inner">
+    <div class="lineage-header sr">
+      <div class="section-label">Intellectual Lineage</div>
+      <h2 class="section-title">The shoulders<br><em>we stand upon.</em></h2>
+      <p>Atmospheric Vibes draws on a rich stream of 20th and 21st century thought — neuroscience, somatic research, perception science, and contemplative tradition. None of it is original to us. It is a synthesis, held together in a form that serves the practitioner in the room.</p>
+    </div>
+
+    <div class="pillars-grid">
+      <div class="pillar sr sr-delay-1">
+        <div class="pillar-num">Pillar One</div>
+        <div class="pillar-title">Neuroaesthetics &amp; the Aesthetic Brain</div>
+        <div class="pillar-body">Semir Zeki, Anjan Chatterjee, V.S. Ramachandran. The science that shows beauty isn't decoration — it cooperates with the brain's own drive toward coherence.</div>
+      </div>
+      <div class="pillar sr sr-delay-2">
+        <div class="pillar-num">Pillar Two</div>
+        <div class="pillar-title">Polyvagal Theory &amp; Nervous System Safety</div>
+        <div class="pillar-body">Stephen Porges, Bessel van der Kolk, Deb Dana. Why safety comes before insight — and why sound may be the most direct path to the social engagement system.</div>
+      </div>
+      <div class="pillar sr sr-delay-3">
+        <div class="pillar-num">Pillar Three</div>
+        <div class="pillar-title">The Brainwave Spectrum</div>
+        <div class="pillar-body">Hans Berger, Heinrich Dove, Jonathan Goldman. From the first EEG to binaural beat science — understanding the oscillating brain and what sound can reach.</div>
+      </div>
+      <div class="pillar sr sr-delay-4">
+        <div class="pillar-num">Pillar Four</div>
+        <div class="pillar-title">Energy Medicine &amp; Subtle Body Traditions</div>
+        <div class="pillar-body">Vedic tradition, Mikao Usui, HeartMath Institute. The oldest thread — treating frequency and energetic coherence as the primary language of healing.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- =============================================
+     FOOTER
+============================================= -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">Atmospheric Vibes</div>
+    <ul class="footer-links">
+      <li><a href="#bundle">Bundle One</a></li>
+      <li><a href="#for-who">For Facilitators</a></li>
+      <li><a href="#lineage">Philosophy</a></li>
+      <li><a href="mailto:hello@atmosphericvibes.com">Contact</a></li>
+    </ul>
+    <div class="footer-copy">© 2026 Atmospheric Vibes · atmosphericvibes.com</div>
+  </div>
+</footer>
+
+<!-- =============================================
+     SCROLL REVEAL JS
+============================================= -->
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.sr').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
